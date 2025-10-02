@@ -216,22 +216,18 @@ class SimpleRAGSystem:
         """
         Retrieve relevant document chunks using semantic search with relevance score threshold.
         """
-        # ค้นหาด้วย FAISS
+
         if self.index is None:
-            return "⚠️ FAISS index ยังไม่ได้โหลด"
+            return "⚠️ FAISS index was not download yet"
         
-        # สร้าง embedding ของ query
         query_embedding = self.model.encode([query])
-        # Normalize สำหรับ cosine similarity
         faiss.normalize_L2(query_embedding)
 
-        # ค้นหาผลลัพธ์
         scores, indices = self.index.search(query_embedding.astype('float32'), n_results)
 
-        # สร้างผลลัพธ์ที่กรองตามคะแนนความเกี่ยวข้อง
         filtered_results = []
         for i, (score, idx) in enumerate(zip(scores[0], indices[0])):
-            if score >= relevance_threshold and idx >= 0:  # ตรวจสอบคะแนนและดัชนีที่ถูกต้อง
+            if score >= relevance_threshold and idx >= 0:
                 filtered_results.append({
                     "content": self.documents[idx],
                     "metadata": self.metadata[idx],
@@ -239,11 +235,9 @@ class SimpleRAGSystem:
                     "rank": i + 1
                 })
 
-        # ถ้าไม่มีผลลัพธ์ที่กรองไว้
         if not filtered_results:
             return "⚠️ No highly relevant documents were found for this query."
 
-        # สร้าง context จากผลลัพธ์ที่กรองแล้ว
         context_chunks = []
         total_tokens = 0
 
